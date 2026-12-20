@@ -1,0 +1,14 @@
+# MATLAB temporary files
+*.asv
+*.autosave
+*.bak
+
+# Simulink cache and build folders
+*.slxc
+slprj/
+codegen/
+*_rtw/
+*.slx.r20*
+
+# Compiled files (rebuilt automatically)
+*.mex*
