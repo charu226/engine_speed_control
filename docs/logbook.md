@@ -33,3 +33,14 @@
 - The fuel at no load is only about 8 % of the fuel needed with 500 Nm load, so the controller must change the fuel a lot and fast.
 - First-order system: time constant T = J/b = 10 s. Each T closes 63 % of the remaining gap; after 5T the speed is at 99 %.
 - If the load torque is higher than the engine torque, the speed falls until the engine stalls.
+
+Largest difference Euler vs ode45: 2.77 rpm at t = 60.02 s, right after the sudden load step. Cause: ode45 assumes smooth equations; a sudden jump needs extra steps.
+
+Check	Result
+Hand calculation vs Euler       	Fuel, final speed, 63% time and stall time all match
+Euler vs ode45                   	Within 2.8 rpm (0.2%), largest at the sudden load step
+Euler vs transfer function	        Within 0.05 rpm before the stall
+Transfer function vs state-space	2.5 × 10⁻⁹ rpm (identical)
+
+
+
