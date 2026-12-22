@@ -1,0 +1,5 @@
+Tmax  = 1000;            % torque at full fuel [Nm]
+tau   = 0.1;             % torque delay [s]
+J     = 5;               % inertia [kg m^2]
+b     = 0.5;             % friction coefficient [Nm s/rad]
+w_ref = 1500*2*pi/60;    % target speed [rad/s]  
