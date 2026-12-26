@@ -12,3 +12,4 @@ codegen/
 
 # Compiled files (rebuilt automatically)
 *.mex*
+derived/
