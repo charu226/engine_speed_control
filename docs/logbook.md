@@ -40,7 +40,7 @@ Speed control of a diesel generator set: the engine must hold 1500 rpm (= 50 Hz 
 - B = [Tmax/τ 0; 0 −1/J] = [10000 0; 0 −0.2], C = [0 1], D = [0 0]
 
 ## Final configuration (as of 2026-12-27)
-- Controller: discrete PI, parallel form, Kp = 0.04, Ki = 0.06, sample time 20 ms, Forward Euler, output limits 0–1, anti-windup clamping.
+- Controller: discrete PI, parallel form, Kp = 0.12, Ki = 0.10,soft start 3 s, safety monitor (REQ-06), sample time 20 ms, Forward Euler, output limits 0–1, anti-windup clamping.
 - Closed-loop model: target w_ref, load step 0 → 500 Nm at 20 s, stop time 40 s, auto variable-step solver (ode45).
 - Parameters loaded by project startup and model InitFcn (`engine_params; controller_params;`). Logged signals: `rpm`, `u`.
 
@@ -198,5 +198,62 @@ Conclusion: without control, the engine fails 4 of 5 requirements.
 | Euler vs transfer function | Within 0.05 rpm before the stall |
 | Transfer function vs state-space | 2.5 × 10⁻⁹ rpm (identical) |
 | Simulink vs Euler | Within 0.07 rpm |
+
+**Done – Disturbance testing (Step 10)**
+- Added a sensor model: measured speed w_meas = w × sensor_ok + noise (`sensor_params.m`: noise_std, t_fail). The logged rpm stays the true speed.
+- Script `disturbance_tests.m`, figures `results/disturbance_*.png`.
+
+| Load added | Dip | Load removed | Peak |
+|---|---|---|---|
+| 100 Nm | 1472 rpm | 100 Nm | 1528 rpm |
+| 250 Nm | 1431 rpm | 250 Nm | 1570 rpm |
+| 500 Nm | 1361 rpm | 500 Nm | 1643 rpm |
+| 750 Nm | 1289 rpm | 750 Nm | 1718 rpm |
+| 950 Nm | 987 rpm (does not recover) | – | – |
+
+- Dip and overspeed grow almost proportionally with the load (~0.28 rpm/Nm). REQ-03/04 are met up to 500 Nm.
+- 950 Nm exceeds the engine's capacity: at 1500 rpm it needs 1028.5 Nm but can only make 1000 Nm. Capacity at 1500 rpm ≈ 921 Nm. This is a physical limit, not a controller problem.
+
+| Sensor noise | Speed ripple | Fuel ripple |
+|---|---|---|
+| 0 rad/s | 0 rpm | 0 |
+| 1 rad/s | 3.0 rpm | 0.042 |
+| 5 rad/s | 14.5 rpm | 0.120 (fuel hits 0 and 1) |
+
+- The engine's inertia smooths the noise, but the P part passes it to the fuel (Kp × noise = 0.04 ✓). A low-pass filter would help, at the cost of some delay.
+- Sensor failure at 30 s (reads 0): the controller gives full fuel, and the true speed reaches 6558 rpm by 40 s and is still rising. The design has no protection against sensor faults.
+
+
+**Done – Safety function (Step 10b, REQ-06)**
+- New requirement REQ-06: while running, if the measured speed is below 10 % of the target for more than 0.1 s, the fuel shall be 0 within 0.2 s, and the controller shall stay in the fault state.
+- Stateflow chart `safety_monitor` (runs every 20 ms): Starting → Running (measured speed > 50 % of target) → Fault (measured speed < 10 % of target for > 0.1 s, using duration()). A Switch sets the fuel to 0 when fault = 1.
+- Test `safety_test.m`, figure `results/safety_sensor_failure.png`:
+  - Sensor fails at 30 s: fuel cut after 120 ms, engine coasts to a stop, no overspeed (before: 6558 rpm).
+  - No false alarms with 500 Nm, 950 Nm overload (speed ~990 rpm) or 5 rad/s sensor noise.
+- Limitation: a simple plausibility check, not a certified safety function. A real engine would also need independent overspeed protection.
+
+
+**Done – Robustness (Step 11, REQ-07)**
+- New requirement REQ-07: REQ-01 to REQ-05 shall hold with J, b, τ and Tmax each ±20 %, including all combinations.
+- `robustness_tests.m`: 25 cases (nominal, 8 one-at-a-time, 16 corners) × 2 scenarios. Results in `results/robustness_results.csv`.
+- First tuning (Kp 0.04, Ki 0.06): only 8 of 25 passed. Most sensitive: J −20 %, Tmax ±20 %, τ +20 %. Worst corner (J−, b−, τ+, Tmax−): dip 1316 rpm, overspeed 1696 rpm.
+- Same conflict as in tuning: REQ-02 fails with "stronger" engines, REQ-03/04 with "weaker" ones.
+- Fix: soft start (target ramps from 0 to 1500 rpm in 3 s, Ramp + Saturation blocks) removes the start-up overshoot, which allows a stronger controller.
+- Robust retune: Kp = 0.12, Ki = 0.10, T_ramp = 3 s → 25 of 25 pass.
+
+| | First tuning | Robust tuning |
+|---|---|---|
+| Cases passing | 8 / 25 | 25 / 25 |
+| Nominal dip | 1361 rpm | 1422 rpm |
+| Nominal overspeed | 1643 rpm | 1597 rpm |
+| Worst dip | 1316 rpm | 1384 rpm |
+| Worst overspeed | 1696 rpm | 1642 rpm |
+| Worst start-up peak | 1689 rpm | 1558 rpm |
+
+- Smallest margin: 8 rpm (overspeed, worst corner).
+- Trade-off: Kp is 3× larger, so sensor noise reaches the fuel 3× more strongly.
+
+
+
 
 

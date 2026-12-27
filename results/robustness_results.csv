@@ -1,0 +1,26 @@
+Case,StartPeak,Dip,RemovalPeak,Failed,Result
+nominal,1543,1422,1597,,PASS
+J -20%,1539,1411,1615,,PASS
+J +20%,1547,1429,1585,,PASS
+b -20%,1545,1422,1601,,PASS
+b +20%,1541,1422,1595,,PASS
+tau -20%,1537,1428,1585,,PASS
+tau +20%,1548,1415,1610,,PASS
+Tmax -20%,1546,1410,1603,,PASS
+Tmax +20%,1541,1429,1593,,PASS
+corner ----,1537,1407,1609,,PASS
+corner +---,1546,1425,1582,,PASS
+corner -+--,1534,1406,1603,,PASS
+corner ++--,1543,1425,1579,,PASS
+corner --+-,1548,1386,1642,,PASS
+corner +-+-,1558,1411,1604,,PASS
+corner -++-,1544,1384,1633,,PASS
+corner +++-,1554,1411,1599,,PASS
+corner ---+,1534,1427,1600,,PASS
+corner +--+,1541,1440,1573,,PASS
+corner -+-+,1531,1427,1594,,PASS
+corner ++-+,1537,1440,1569,,PASS
+corner --++,1545,1414,1633,,PASS
+corner +-++,1553,1430,1595,,PASS
+corner -+++,1540,1414,1623,,PASS
+corner ++++,1548,1430,1589,,PASS

@@ -1,4 +1,4 @@
-% controller_params.m - controller settings
-Kp = 0.04;      % proportional gain [fuel per rad/s of error]
-Ki = 0.06;      % integral gain [fuel per rad of accumulated error]
-Ts_ctrl = 0.02;   % controller sample time [s] (runs every 20 ms)
+Kp = 0.12;        % proportional gain (robust retune with soft start)
+Ki = 0.10;        % integral gain
+Ts_ctrl = 0.02;   % controller sample time [s]
+T_ramp  = 3;      % soft start: target speed ramps up over 3 s
