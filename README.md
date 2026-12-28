@@ -471,9 +471,5 @@ Final design (Kp = 0.12, Ki = 0.10, Ts = 20 ms, soft start 3 s), nominal engine:
 - The maximum load at 1500 rpm is about 921 Nm; the load requirements are specified for 500 Nm.
 - The final gains pass three times more sensor noise to the fuel command than the first tuning.
 
-**Further work**
 
-- Low-pass filter on the measured speed to reduce fuel ripple.
-- Implementation of the controller in C and verification with the same test cases (software-in-the-loop).
-- Hardware-in-the-loop test with the controller running on an STM32 microcontroller.
 
